@@ -1,0 +1,1393 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<META http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<!--
+This HTML was auto-generated from MATLAB code.
+To make changes, update the MATLAB code and republish this document.
+      -->
+<title>labmodelsy</title>
+<meta name="generator" content="MATLAB 24.2">
+<link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
+<meta name="DC.date" content="2025-03-18">
+<meta name="DC.source" content="labmodelsy.m">
+<style type="text/css">
+html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
+
+html { min-height:100%; margin-bottom:1px; }
+html body { height:100%; margin:0px; font-family:Arial, Helvetica, sans-serif; font-size:10px; color:#000; line-height:140%; background:#fff none; overflow-y:scroll; }
+html body td { vertical-align:top; text-align:left; }
+
+h1 { padding:0px; margin:0px 0px 25px; font-family:Arial, Helvetica, sans-serif; font-size:1.5em; color:#d55000; line-height:100%; font-weight:normal; }
+h2 { padding:0px; margin:0px 0px 8px; font-family:Arial, Helvetica, sans-serif; font-size:1.2em; color:#000; font-weight:bold; line-height:140%; border-bottom:1px solid #d6d4d4; display:block; }
+h3 { padding:0px; margin:0px 0px 5px; font-family:Arial, Helvetica, sans-serif; font-size:1.1em; color:#000; font-weight:bold; line-height:140%; }
+
+a { color:#005fce; text-decoration:none; }
+a:hover { color:#005fce; text-decoration:underline; }
+a:visited { color:#004aa0; text-decoration:none; }
+
+p { padding:0px; margin:0px 0px 20px; }
+img { padding:0px; margin:0px 0px 20px; border:none; }
+p img, pre img, tt img, li img, h1 img, h2 img { margin-bottom:0px; }
+
+ul { padding:0px; margin:0px 0px 20px 23px; list-style:square; }
+ul li { padding:0px; margin:0px 0px 7px 0px; }
+ul li ul { padding:5px 0px 0px; margin:0px 0px 7px 23px; }
+ul li ol li { list-style:decimal; }
+ol { padding:0px; margin:0px 0px 20px 0px; list-style:decimal; }
+ol li { padding:0px; margin:0px 0px 7px 23px; list-style-type:decimal; }
+ol li ol { padding:5px 0px 0px; margin:0px 0px 7px 0px; }
+ol li ol li { list-style-type:lower-alpha; }
+ol li ul { padding-top:7px; }
+ol li ul li { list-style:square; }
+
+.content { font-size:1.2em; line-height:140%; padding: 20px; }
+
+pre, code { font-size:12px; }
+tt { font-size: 1.2em; }
+pre { margin:0px 0px 20px; }
+pre.codeinput { padding:10px; border:1px solid #d3d3d3; background:#f7f7f7; }
+pre.codeoutput { padding:10px 11px; margin:0px 0px 20px; color:#4c4c4c; }
+pre.error { color:red; }
+
+@media print { pre.codeinput, pre.codeoutput { word-wrap:break-word; width:100%; } }
+
+span.keyword { color:#0000FF }
+span.comment { color:#228B22 }
+span.string { color:#A020F0 }
+span.untermstring { color:#B20000 }
+span.syscmd { color:#B28C00 }
+span.typesection { color:#A0522D }
+
+.footer { width:auto; padding:10px 0px; margin:25px 0px 0px; border-top:1px dotted #878787; font-size:0.8em; line-height:140%; font-style:italic; color:#878787; text-align:left; float:none; }
+.footer p { margin:0px; }
+.footer a { color:#878787; }
+.footer a:hover { color:#878787; text-decoration:underline; }
+.footer a:visited { color:#878787; }
+
+table th { padding:7px 5px; text-align:left; vertical-align:middle; border: 1px solid #d6d4d4; font-weight:bold; }
+table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px solid #d6d4d4; }
+
+
+
+
+
+  </style>
+</head>
+<body>
+<div class="content">
+<h2>Contents</h2>
+<div>
+<ul>
+<li>
+<a href="#3">define model parameters</a>
+</li>
+<li>
+<a href="#4">set up the simulation experiment</a>
+</li>
+<li>
+<a href="#5">start the simulation</a>
+</li>
+</ul>
+</div>
+<pre class="codeinput">
+<span class="keyword">function</span> [sim_data, w_values, set_sizes, alpha, reward_history, choice_history, currew_history] = RLWM(theta,expe_data,M,isrewarding,repl)
+</pre>
+<pre class="codeinput">
+<span class="comment">% This function performs one simulation of the model, and returns simulated</span>
+<span class="comment">% data in the same format as experimental data</span>
+<span class="comment">% input</span>
+<span class="comment">% theta: vector of parameters (size depends on model M)</span>
+<span class="comment">% expe_data: experimental data matrix that constrains the experiment on</span>
+<span class="comment">% which the model is simulated (e.g. sequence of blocks, stimuli, correct</span>
+<span class="comment">% actions, etc.)</span>
+<span class="comment">% M: structure containing information about model to be simulated.</span>
+</pre>
+<h2 id="3">define model parameters</h2>
+<pre class="codeinput">K = theta(end);<span class="comment">% capacity</span>
+K=4;
+beta=25;
+alpha = theta(M.thetamapping(1));<span class="comment">%learning rate</span>
+
+stick = theta(M.thetamapping(2))<span class="comment">% motor perseveration</span>
+rho = theta(M.thetamapping(3))<span class="comment">% WM weight</span>
+epsilon = theta(M.thetamapping(5))<span class="comment">%lapse rate</span>
+forget = theta(M.thetamapping(4))<span class="comment">%WM decay</span>
+<span class="comment">% model dependent parameters</span>
+<span class="keyword">if</span> M.pfixed(6)
+    biasWM = M.fixedvalue(6);<span class="comment">% WM learning rate bias</span>
+<span class="keyword">else</span>
+    biasWM = theta(M.thetamapping(6));
+<span class="keyword">end</span>
+<span class="comment">% RL learning rate bias</span>
+<span class="keyword">if</span> M.pfixed(7)
+    biasRL = M.fixedvalue(7);
+<span class="keyword">else</span>
+    biasRL = theta(M.thetamapping(7));
+<span class="keyword">end</span>
+<span class="comment">% RL r0 value (r0=1 --&gt; H model)</span>
+<span class="keyword">if</span> M.pfixed(8)
+    r0 = M.fixedvalue(8);
+<span class="keyword">else</span>
+    r0 = theta(M.thetamapping(8));
+<span class="keyword">end</span>
+<span class="comment">% policy compression</span>
+<span class="keyword">if</span> length(M.pfixed)&lt;10
+    chunk = 0;
+<span class="keyword">elseif</span> M.pfixed(9)
+    chunk = M.fixedvalue(9);
+<span class="keyword">else</span>
+    chunk = theta(M.thetamapping(9));
+<span class="keyword">end</span>
+chunk=0;
+<span class="comment">% set up learning rates [alpha- alpha+]</span>
+alphaRL = [alpha*biasRL alpha];
+alphaWM = [biasWM 1];
+<span class="keyword">if</span> M.value==1
+    or = [r0,1];
+<span class="keyword">else</span>
+    or = [1,1];
+
+<span class="keyword">end</span>
+</pre>
+<pre class="codeoutput">
+stick =
+
+   -0.0714
+
+
+rho =
+
+    0.0088
+
+
+epsilon =
+
+   4.0399e-09
+
+
+forget =
+
+    1.0000
+
+</pre>
+<pre class="codeoutput">
+stick =
+
+   -0.0714
+
+
+rho =
+
+    0.0088
+
+
+epsilon =
+
+   4.0399e-09
+
+
+forget =
+
+    1.0000
+
+</pre>
+<pre class="codeoutput">
+stick =
+
+   -0.0714
+
+
+rho =
+
+    0.0088
+
+
+epsilon =
+
+   4.0399e-09
+
+
+forget =
+
+    1.0000
+
+</pre>
+<pre class="codeoutput">
+stick =
+
+   -0.2093
+
+
+rho =
+
+    0.2467
+
+
+epsilon =
+
+   6.8757e-07
+
+
+forget =
+
+    1.0000
+
+</pre>
+<pre class="codeoutput">
+stick =
+
+   -0.2093
+
+
+rho =
+
+    0.2467
+
+
+epsilon =
+
+   6.8757e-07
+
+
+forget =
+
+    1.0000
+
+</pre>
+<pre class="codeoutput">
+stick =
+
+   -0.2093
+
+
+rho =
+
+    0.2467
+
+
+epsilon =
+
+   6.8757e-07
+
+
+forget =
+
+    1.0000
+
+</pre>
+<pre class="codeoutput">
+stick =
+
+    0.0488
+
+
+rho =
+
+   8.9088e-06
+
+
+epsilon =
+
+    0.1501
+
+
+forget =
+
+    0.0254
+
+</pre>
+<pre class="codeoutput">
+stick =
+
+    0.0488
+
+
+rho =
+
+   8.9088e-06
+
+
+epsilon =
+
+    0.1501
+
+
+forget =
+
+    0.0254
+
+</pre>
+<pre class="codeoutput">
+stick =
+
+    0.0488
+
+
+rho =
+
+   8.9088e-06
+
+
+epsilon =
+
+    0.1501
+
+
+forget =
+
+    0.0254
+
+</pre>
+<pre class="codeoutput">
+stick =
+
+    0.0250
+
+
+rho =
+
+   1.6279e-09
+
+
+epsilon =
+
+    0.0669
+
+
+forget =
+
+    0.8478
+
+</pre>
+<pre class="codeoutput">
+stick =
+
+    0.0250
+
+
+rho =
+
+   1.6279e-09
+
+
+epsilon =
+
+    0.0669
+
+
+forget =
+
+    0.8478
+
+</pre>
+<pre class="codeoutput">
+stick =
+
+    0.0250
+
+
+rho =
+
+   1.6279e-09
+
+
+epsilon =
+
+    0.0669
+
+
+forget =
+
+    0.8478
+
+</pre>
+<pre class="codeoutput">
+stick =
+
+    0.0331
+
+
+rho =
+
+   3.5230e-09
+
+
+epsilon =
+
+    0.0427
+
+
+forget =
+
+    0.9001
+
+</pre>
+<pre class="codeoutput">
+stick =
+
+    0.0331
+
+
+rho =
+
+   3.5230e-09
+
+
+epsilon =
+
+    0.0427
+
+
+forget =
+
+    0.9001
+
+</pre>
+<pre class="codeoutput">
+stick =
+
+    0.0331
+
+
+rho =
+
+   3.5230e-09
+
+
+epsilon =
+
+    0.0427
+
+
+forget =
+
+    0.9001
+
+</pre>
+<pre class="codeoutput">
+stick =
+
+   -0.1508
+
+
+rho =
+
+    1.0000
+
+
+epsilon =
+
+   2.5660e-10
+
+
+forget =
+
+    1.0000
+
+</pre>
+<pre class="codeoutput">
+stick =
+
+   -0.1508
+
+
+rho =
+
+    1.0000
+
+
+epsilon =
+
+   2.5660e-10
+
+
+forget =
+
+    1.0000
+
+</pre>
+<pre class="codeoutput">
+stick =
+
+   -0.1508
+
+
+rho =
+
+    1.0000
+
+
+epsilon =
+
+   2.5660e-10
+
+
+forget =
+
+    1.0000
+
+</pre>
+<h2 id="4">set up the simulation experiment</h2>
+<pre class="codeinput">
+<span class="comment">% extract relevant experimental data</span>
+Allblocks = expe_data(:,3); <span class="comment">%currentBlock</span>
+AllReward = expe_data(:,4); <span class="comment">%reward obtained in action</span>
+AllPatch = expe_data(:,15); <span class="comment">%total patches</span>
+AllwPat = expe_data(:,1); <span class="comment">%selected patch</span>
+
+currew = [];<span class="comment">%creating array with rewards of patches for simulation</span>
+
+cont = 298.7;
+<span class="keyword">for</span> i = isrewarding
+    <span class="keyword">if</span> i==0
+        currew(end+1)=0;
+    <span class="keyword">else</span>
+        currew(end+1)=70;
+    <span class="keyword">end</span>
+<span class="keyword">end</span>
+<span class="comment">% create new simulation data</span>
+sim_data = expe_data;
+
+<span class="comment">% identify number of blocks</span>
+blocks = unique(Allblocks)';
+
+<span class="comment">% number of actions</span>
+nA = 1;
+
+w_values = [];
+set_sizes = [];
+reward_history = [];
+choice_history = [];
+currew_history = [];
+</pre>
+<h2 id="5">start the simulation</h2>
+<p>loop over blocks</p>
+<pre class="codeinput">
+<span class="keyword">for</span> bl = blocks
+
+    Tb = find(Allblocks == bl);
+    <span class="comment">% extract experiment information for current block</span>
+    choices = AllwPat(Tb);
+    rewards = AllReward(Tb)/200;
+    ns = AllPatch(Tb);
+    ns=ns(1);
+    Allpatchrew = expe_data(Tb,5:5+ns-1)/200;
+
+    <span class="comment">% WM weight</span>
+    w = rho*min(1,K/ns);
+
+    set_sizes = [set_sizes; bl];
+    <span class="keyword">if</span> M.interact
+        wint = w;
+    <span class="keyword">else</span>
+        wint = 0;
+    <span class="keyword">end</span>
+
+    <span class="comment">% initialize RL/H weights, and WM weights.</span>
+    Q = (1/ns)*ones(nA,ns);
+    WM = (1/ns)*ones(nA,ns);
+    b= Q(1,:);
+    <span class="comment">%loop over trials -</span>
+    <span class="keyword">for</span> k = 2:length(choices)
+        cont=cont-1.5;
+        <span class="comment">%s = stimuli(k-1);</span>
+        R1=choices(k-1)+1;
+        <span class="keyword">if</span> k==2
+            <span class="comment">% make first choice same as participants</span>
+            choice = choices(k-1)+1;
+        <span class="keyword">else</span>
+            <span class="comment">% make a choice</span>
+            choice = select(b);
+            <span class="comment">% store choice</span>
+            choices(k-1) = choice-1;
+        <span class="keyword">end</span>
+        <span class="comment">% reward is deterministic if choice corresponds to target choice</span>
+        r = Allpatchrew(k-1,choice);
+
+        <span class="comment">% store reward</span>
+        rewards(k-1) = r;
+        s=r*200;
+        reward_history = [reward_history; s];
+        choice_history = [choice_history; choice-1];
+        currew_history = [currew_history; currew];
+        <span class="keyword">if</span> Allpatchrew(k-1,R1)==0
+            pwmc=min(1,K/ns)*(1-WM(1,R1))+(1-min(1,K/ns))*1/nA;
+        <span class="keyword">else</span>
+            pwmc=min(1,K/ns)*(WM(1,R1))+(1-min(1,K/ns))*1/nA;
+        <span class="keyword">end</span>
+        <span class="keyword">if</span> Allpatchrew(k-1,R1)==0
+            prl=(1-Q(1,R1));
+        <span class="keyword">else</span>
+            prl=(Q(1,R1));
+        <span class="keyword">end</span>
+        w=(pwmc*w)/((pwmc*w)+(prl*(1-w)));
+        wint=w;
+        w_values = [w_values; w];
+        set_sizes = [set_sizes; k];
+        <span class="comment">% model updates</span>
+        <span class="comment">% WM decay</span>
+        <span class="keyword">for</span> s=1:ns
+            WM(1,s) = WM(1,s) + forget*(1/ns - WM(1,s));
+        <span class="keyword">end</span>
+        <span class="comment">% compute RL/H RPE</span>
+        <span class="keyword">if</span> r==0
+            rpe = or(r+1)-(wint*WM(1,choice) + (1-wint)*Q(1,choice));
+        <span class="keyword">else</span>
+            rpe = or(2)-(wint*WM(1,choice) + (1-wint)*Q(1,choice));
+        <span class="keyword">end</span>
+        <span class="comment">% update RL/Ha</span>
+        <span class="keyword">if</span> r==0
+            Q(1,choice) = Q(1,choice) + alphaRL(r+1)*rpe;
+        <span class="keyword">else</span>
+            Q(1,choice) = Q(1,choice) + alphaRL(2)*rpe;
+        <span class="keyword">end</span>
+        <span class="comment">%update WM</span>
+        <span class="keyword">if</span> r==0
+            WM(1,choice) = WM(1,choice) + alphaWM(r+1)*(r-WM(1,choice));
+        <span class="keyword">else</span>
+            WM(1,choice) = WM(1,choice) + alphaWM(2)*(r-WM(1,choice));
+        <span class="keyword">end</span>
+        <span class="comment">% set up sticky choice</span>
+        side=zeros(1,ns);
+        side(choice)=1;
+
+        <span class="comment">% compute policy compression</span>
+        <span class="keyword">if</span> chunk&gt;0
+            <span class="keyword">for</span> s=1:ns
+                W = Q(1,choice)+stick*side;
+                bRLs(1,:) = exp(beta*W);
+                bRLs(1,:) = epsilon/ns + (1-epsilon)*bRLs(1,:)/sum(bRLs(1,:));
+                W = WM(1,choice)+stick*side;
+                bWMs(1,:) = exp(beta*W);
+                bWMs(1,:) = epsilon/ns + (1-epsilon)*bWMs(1,:)/sum(bWMs(1,:));
+            <span class="keyword">end</span>
+            bs = w*mean(bWMs) + (1-w)*mean(bRLs);
+        <span class="keyword">else</span>
+        bs=0;
+        <span class="keyword">end</span>
+
+        <span class="comment">% set up RL policy with sticky and compression</span>
+        W = Q(1,:)+stick*side+chunk*bs;
+        bRL = exp(beta*W);
+        <span class="comment">% include random lapses</span>
+        bRL = epsilon/ns + (1-epsilon)*bRL/sum(bRL);
+        <span class="comment">% set up WM policy with sticky and compression</span>
+        W = WM(1,:)+stick*side+chunk*bs;
+        bWM = exp(beta*W);
+        <span class="comment">% include random lapses</span>
+        bWM = epsilon/ns + (1-epsilon)*bWM/sum(bWM);
+        <span class="comment">% overall policy is the mixture</span>
+        b = w*bWM + (1-w)*bRL;
+    <span class="keyword">end</span>
+    <span class="comment">% store rewards and choices for this block</span>
+    Allrewards(Tb) = rewards*200;
+    Allchoices(Tb) = choices;
+    sim_data(Tb,4)=rewards*200;
+    sim_data(Tb,1)=choices;
+
+<span class="keyword">end</span>
+</pre>
+<pre class="codeinput">
+<span class="keyword">end</span>
+
+<span class="keyword">function</span> a = select(pr)
+    <span class="comment">% Implement random choice selection based on a probability distribution</span>
+    a = find([0 cumsum(pr)] &lt; rand, 1, <span class="string">'last'</span>);
+<span class="keyword">end</span>
+<span class="keyword">function</span> [cu,cont] = update(currew,repl,patches,prev,curr,control)
+    cu = currew;
+    cont = control;
+    i=1;
+    <span class="keyword">if</span> repl(curr) ~= 0
+        <span class="keyword">for</span> r = repl
+            <span class="keyword">if</span> r==0
+                i=i;
+            <span class="keyword">elseif</span> r~=0 &amp;&amp; i~=curr
+                <span class="keyword">if</span> (cu(i)+r)&lt;=200
+                    cu(i)=cu(i)+r;
+                <span class="keyword">end</span>
+
+            <span class="keyword">elseif</span> r~=0 &amp;&amp; i==curr
+                cu(i) = 0.9*cu(i);
+                cu(i) = floor(cu(i));
+
+            <span class="keyword">end</span>
+            i=i+1;
+        <span class="keyword">end</span>
+    <span class="keyword">end</span>
+    <span class="keyword">if</span> patches == 8
+        <span class="keyword">if</span> (abs(curr-prev) == 1 || abs(curr-prev) == 7)
+            cont = cont - 1;
+        <span class="keyword">elseif</span> (abs(curr-prev) == 2 || abs(curr-prev) == 6)
+            cont = cont - 1.847;
+        <span class="keyword">elseif</span> (abs(curr-prev) == 3 || abs(curr-prev) == 5)
+            cont = cont - 2.415;
+        <span class="keyword">elseif</span> (abs(curr-prev) == 4)
+            cont = cont - 2.612;
+
+        <span class="keyword">end</span>
+    <span class="keyword">else</span>
+        <span class="keyword">if</span> (abs(curr-prev) == 1 || abs(curr-prev) == 9)
+            cont = cont - 1;
+        <span class="keyword">elseif</span> (abs(curr-prev) == 2 || abs(curr-prev) == 8)
+            cont = cont - 1.902;
+        <span class="keyword">elseif</span> (abs(curr-prev) == 3 || abs(curr-prev) == 7)
+            cont = cont - 2.618;
+        <span class="keyword">elseif</span> (abs(curr-prev) == 4 || abs(curr-prev) == 6)
+            cont = cont - 3.078;
+        <span class="keyword">elseif</span> (abs(curr-prev) == 5)
+            cont = cont - 3.236;
+        <span class="keyword">end</span>
+    <span class="keyword">end</span>
+<span class="keyword">end</span>
+
+runGenRec = true; <span class="comment">% Set to true to re-run the generate and recover (SLOW)</span>
+<span class="keyword">if</span> runGenRec
+    clear <span class="string">all</span>;
+
+    <span class="comment">% Parameters</span>
+    gen_m = 1;
+    n_sims = 3; <span class="comment">% Number of simulations to average over</span>
+    participants = 1:6;
+    blocks = 1:5;
+    colors = lines(length(participants)); <span class="comment">% Colors for participants</span>
+
+    <span class="comment">% Initialize storage</span>
+    all_w_by_block = cell(length(blocks), 1); <span class="comment">% WM contributions per block</span>
+    reward_diff_matrix = zeros(length(participants), length(blocks)); <span class="comment">% Reward differences</span>
+    alpha_matrix = zeros(length(participants), length(blocks)); <span class="comment">% Alpha values</span>
+    actual_rewards_all = cell(length(participants), length(blocks)); <span class="comment">% Store actual rewards</span>
+    simulated_rewards_all = cell(length(participants), length(blocks)); <span class="comment">% Store simulated rewards</span>
+
+    <span class="keyword">for</span> b = 2:2<span class="comment">%length(blocks)</span>
+        all_w_by_block{b} = cell(length(participants), 1);
+    <span class="keyword">end</span>
+
+    <span class="comment">% Process each participant and block</span>
+    <span class="keyword">for</span> p_idx = 1:length(participants)
+        p = participants(p_idx);
+
+        <span class="keyword">for</span> b_idx = 2:2<span class="comment">%length(blocks)</span>
+            b = blocks(b_idx);
+
+            <span class="comment">% Load dataset</span>
+            dataset_file = sprintf(<span class="string">'lab%d_%d.xlsx'</span>, p, b);
+            <span class="keyword">try</span>
+                X = readmatrix(dataset_file);
+            <span class="keyword">catch</span>
+                error(<span class="string">'Dataset not found: %s'</span>, dataset_file);
+            <span class="keyword">end</span>
+
+            <span class="comment">% Load fit resultsFitRLWM_datasetLab1_2_MsAll_ParamsAll_fits.mat</span>
+            fit_file = sprintf(<span class="string">'FitRLWM_datasetLab%d_%d.mat'</span>, p, b);
+            <span class="keyword">try</span>
+                load(fit_file, <span class="string">'All_Params'</span>, <span class="string">'Ms'</span>);
+            <span class="keyword">catch</span>
+                error(<span class="string">'Fit file not found: %s'</span>, fit_file);
+            <span class="keyword">end</span>
+
+            <span class="comment">% Get generative parameters</span>
+            gen_params = All_Params{gen_m};
+
+            <span class="comment">% Initialize temporary storage for simulations</span>
+            w_sims = cell(n_sims, 1);
+            reward_diffs = zeros(n_sims, 1);
+            alpha_sims = zeros(n_sims, 1);
+            actual_rewards_trials = X(:,4); <span class="comment">% Actual rewards for each trial</span>
+            simulated_rewards_trials = zeros(size(X,1), n_sims); <span class="comment">% Simulated rewards for each trial</span>
+
+            <span class="comment">% Run simulations</span>
+            <span class="keyword">for</span> sim = 1:n_sims
+                isrewarding = [1,0,0,1,1,0,1,0];
+                repl = [2,0,0,4,8,0,16,0];
+                [sim_data, w, set_sizes, alpha, reward_history, choice_history, currew_history] = RLWM(gen_params(1,:), X, Ms{gen_m},isrewarding,repl);
+
+                <span class="comment">% Calculate reward difference for this simulation</span>
+                data_table = table(reward_history, choice_history, currew_history, <span class="string">'VariableNames'</span>, {<span class="string">'Reward'</span>, <span class="string">'Choice'</span>, <span class="string">'Currew'</span>});
+
+                <span class="comment">% Save the table to a CSV file</span>
+                csv_filename = sprintf(<span class="string">'Participant_%d_Block_%d_results.csv'</span>, p, b);
+                writetable(data_table, csv_filename);
+
+                actual_rewards = sum(X(:,4)); <span class="comment">% Assuming rewards in column 4</span>
+                simulated_rewards = sum(sim_data(:,4));
+                reward_diffs(sim) = simulated_rewards - actual_rewards;
+
+                <span class="comment">% Store WM contributions, alpha, and simulated rewards for this simulation</span>
+                w_sims{sim} = w;
+                alpha_sims(sim) = alpha;
+                simulated_rewards_trials(:, sim) = sim_data(:,4); <span class="comment">% Store simulated rewards per trial</span>
+            <span class="keyword">end</span>
+
+            <span class="comment">% Average WM contributions across simulations</span>
+            <span class="comment">%avg_w = mean(cat(3, w_sims{:}), 3); % Average along the 3rd dimension</span>
+            <span class="comment">%all_w_by_block{b_idx}{p_idx} = avg_w;</span>
+
+            <span class="comment">% Average reward differences and alpha across simulations</span>
+            reward_diff_matrix(p_idx, b_idx) = mean(reward_diffs);
+            alpha_matrix(p_idx, b_idx) = mean(alpha_sims);
+
+            <span class="comment">% Store actual and simulated rewards for this participant and block</span>
+            actual_rewards_all{p_idx, b_idx} = actual_rewards_trials;
+            simulated_rewards_all{p_idx, b_idx} = mean(simulated_rewards_trials, 2); <span class="comment">% Average across simulations</span>
+            experimental_choices = X(:, 1); <span class="comment">% Assuming choices are in the first column</span>
+
+            <span class="comment">% Plot simulated and experimental choices</span>
+
+            figure;
+            hold <span class="string">on</span>;
+            plot(choice_history, <span class="string">'o-'</span>, <span class="string">'LineWidth'</span>, 1.5, <span class="string">'MarkerSize'</span>, 8, <span class="string">'DisplayName'</span>, <span class="string">'Simulated Choices'</span>);
+            plot(experimental_choices, <span class="string">'x-'</span>, <span class="string">'LineWidth'</span>, 1.5, <span class="string">'MarkerSize'</span>, 8, <span class="string">'DisplayName'</span>, <span class="string">'Experimental Choices'</span>);
+            title(sprintf(<span class="string">'Choices vs Trials - Participant %d, Block %d'</span>, p, b));
+            xlabel(<span class="string">'Trial Number'</span>);
+            ylabel(<span class="string">'Choice'</span>);
+            ylim([0, max([choice_history; experimental_choices]) + 1]); <span class="comment">% Adjust y-axis limits</span>
+            legend(<span class="string">'show'</span>);
+            grid <span class="string">on</span>;
+            hold <span class="string">off</span>;
+        <span class="keyword">end</span>
+    <span class="keyword">end</span>
+
+    <span class="comment">% Plot actual vs simulated rewards per trial for each participant and block</span>
+    <span class="comment">% for p_idx = 1:length(participants)</span>
+    <span class="comment">%     for b_idx = 2:2%length(blocks)</span>
+    <span class="comment">%         p=p_idx;</span>
+    <span class="comment">%         b=b_idx;</span>
+    <span class="comment">%         figure;</span>
+    <span class="comment">%         hold on;</span>
+    <span class="comment">%         title(sprintf('Actual vs Simulated Rewards - Participant %d, Block %d', participants(p_idx), blocks(b_idx)));</span>
+    <span class="comment">%         xlabel('Trial Number');</span>
+    <span class="comment">%         ylabel('Reward');</span>
+    <span class="comment">%</span>
+    <span class="comment">%         % Plot actual rewards</span>
+    <span class="comment">%         plot(actual_rewards_all{p_idx, b_idx}, 'b', 'LineWidth', 1.5, 'DisplayName', 'Actual Rewards');</span>
+    <span class="comment">%</span>
+    <span class="comment">%         % Plot simulated rewards</span>
+    <span class="comment">%         plot(simulated_rewards_all{p_idx, b_idx}, 'r', 'LineWidth', 1.5, 'DisplayName', 'Simulated Rewards');</span>
+    <span class="comment">%</span>
+    <span class="comment">%         legend('show');</span>
+    <span class="comment">%         grid on;</span>
+    <span class="comment">%         hold off;</span>
+    <span class="comment">%</span>
+    <span class="comment">%     end</span>
+    <span class="comment">% end</span>
+
+    <span class="comment">% Plot reward differences</span>
+    figure;
+    hold <span class="string">on</span>;
+    title(<span class="string">'Actual - Simulated Reward Difference by Block'</span>);
+    xlabel(<span class="string">'Block Number'</span>);
+    ylabel(<span class="string">'Reward Difference'</span>);
+
+    <span class="keyword">for</span> p_idx = 1:length(participants)
+        plot(blocks, reward_diff_matrix(p_idx,:), <span class="string">'Color'</span>, colors(p_idx,:), <span class="keyword">...</span>
+            <span class="string">'Marker'</span>, <span class="string">'o'</span>, <span class="string">'LineStyle'</span>, <span class="string">'-'</span>, <span class="string">'LineWidth'</span>, 1.5, <span class="keyword">...</span>
+            <span class="string">'DisplayName'</span>, sprintf(<span class="string">'Participant %d'</span>, participants(p_idx)));
+    <span class="keyword">end</span>
+    legend(<span class="string">'show'</span>);
+    grid <span class="string">on</span>;
+    hold <span class="string">off</span>;
+
+    <span class="comment">% Plot alpha values</span>
+    figure;
+    hold <span class="string">on</span>;
+    title(<span class="string">'Alpha Values by Block'</span>);
+    xlabel(<span class="string">'Block Number'</span>);
+    ylabel(<span class="string">'Alpha'</span>);
+
+    <span class="keyword">for</span> p_idx = 1:length(participants)
+        plot(blocks, alpha_matrix(p_idx,:), <span class="string">'Color'</span>, colors(p_idx,:), <span class="keyword">...</span>
+            <span class="string">'Marker'</span>, <span class="string">'o'</span>, <span class="string">'LineStyle'</span>, <span class="string">'-'</span>, <span class="string">'LineWidth'</span>, 1.5, <span class="keyword">...</span>
+            <span class="string">'DisplayName'</span>, sprintf(<span class="string">'Participant %d'</span>, participants(p_idx)));
+    <span class="keyword">end</span>
+    legend(<span class="string">'show'</span>);
+    grid <span class="string">on</span>;
+    hold <span class="string">off</span>;
+
+    <span class="comment">% Plot histograms of reward differences for each block</span>
+    bin_edges = -6000:1000:6000; <span class="comment">% Define bin edges for the histogram</span>
+    <span class="keyword">for</span> b_idx = 2:2<span class="comment">%length(blocks)</span>
+        figure;
+        hold <span class="string">on</span>;
+        title(sprintf(<span class="string">'Reward Difference Distribution - Block %d'</span>, blocks(b_idx)));
+        xlabel(<span class="string">'Reward Difference'</span>);
+        ylabel(<span class="string">'Number of Participant-Block Pairs'</span>);
+
+        <span class="comment">% Extract reward differences for this block</span>
+        reward_diffs_block = reward_diff_matrix(:, b_idx);
+
+        <span class="comment">% Plot histogram</span>
+        histogram(reward_diffs_block, bin_edges, <span class="string">'FaceColor'</span>, [0.5 0.5 0.5], <span class="string">'EdgeColor'</span>, <span class="string">'k'</span>);
+
+        <span class="comment">% Add vertical line at zero for reference</span>
+        xline(0, <span class="string">'r--'</span>, <span class="string">'LineWidth'</span>, 1.5);
+
+        grid <span class="string">on</span>;
+        hold <span class="string">off</span>;
+    <span class="keyword">end</span>
+<span class="keyword">end</span>
+</pre>
+<p class="footer">
+<br>
+<a href="https://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2024b</a>
+<br>
+</p>
+</div>
+<!--
+##### SOURCE BEGIN #####
+function [sim_data, w_values, set_sizes, alpha, reward_history, choice_history, currew_history] = RLWM(theta,expe_data,M,isrewarding,repl)
+% This function performs one simulation of the model, and returns simulated
+% data in the same format as experimental data
+% input
+% theta: vector of parameters (size depends on model M)
+% expe_data: experimental data matrix that constrains the experiment on
+% which the model is simulated (e.g. sequence of blocks, stimuli, correct
+% actions, etc.)
+% M: structure containing information about model to be simulated.
+%% define model parameters 
+K = theta(end);% capacity
+K=4;
+beta=25; 
+alpha = theta(M.thetamapping(1));%learning rate
+
+stick = theta(M.thetamapping(2))% motor perseveration
+rho = theta(M.thetamapping(3))% WM weight
+epsilon = theta(M.thetamapping(5))%lapse rate
+forget = theta(M.thetamapping(4))%WM decay
+% model dependent parameters
+if M.pfixed(6)
+    biasWM = M.fixedvalue(6);% WM learning rate bias
+else
+    biasWM = theta(M.thetamapping(6));
+end
+% RL learning rate bias
+if M.pfixed(7)
+    biasRL = M.fixedvalue(7);
+else
+    biasRL = theta(M.thetamapping(7));
+end
+% RL r0 value (r0=1 REPLACE_WITH_DASH_DASH> H model)
+if M.pfixed(8)
+    r0 = M.fixedvalue(8);
+else
+    r0 = theta(M.thetamapping(8));
+end
+% policy compression
+if length(M.pfixed)<10
+    chunk = 0;
+elseif M.pfixed(9)
+    chunk = M.fixedvalue(9);
+else
+    chunk = theta(M.thetamapping(9));
+end
+chunk=0;
+% set up learning rates [alpha- alpha+]
+alphaRL = [alpha*biasRL alpha];
+alphaWM = [biasWM 1];
+if M.value==1
+    or = [r0,1];
+else
+    or = [1,1];
+
+end
+
+%% set up the simulation experiment
+
+% extract relevant experimental data
+Allblocks = expe_data(:,3); %currentBlock
+AllReward = expe_data(:,4); %reward obtained in action
+AllPatch = expe_data(:,15); %total patches
+AllwPat = expe_data(:,1); %selected patch
+
+currew = [];%creating array with rewards of patches for simulation
+
+cont = 298.7;
+for i = isrewarding
+    if i==0
+        currew(end+1)=0;
+    else 
+        currew(end+1)=70;
+    end
+end
+% create new simulation data
+sim_data = expe_data;
+
+% identify number of blocks 
+blocks = unique(Allblocks)';
+
+% number of actions
+nA = 1;
+
+w_values = [];
+set_sizes = [];
+reward_history = [];
+choice_history = [];
+currew_history = [];
+%% start the simulation
+% loop over blocks
+for bl = blocks
+    
+    Tb = find(Allblocks == bl);
+    % extract experiment information for current block
+    choices = AllwPat(Tb);
+    rewards = AllReward(Tb)/200;
+    ns = AllPatch(Tb);
+    ns=ns(1);
+    Allpatchrew = expe_data(Tb,5:5+ns-1)/200;
+
+    % WM weight
+    w = rho*min(1,K/ns);
+    
+    set_sizes = [set_sizes; bl];
+    if M.interact
+        wint = w;
+    else
+        wint = 0;
+    end
+    
+    % initialize RL/H weights, and WM weights.
+    Q = (1/ns)*ones(nA,ns);
+    WM = (1/ns)*ones(nA,ns);
+    b= Q(1,:);
+    %loop over trials - 
+    for k = 2:length(choices)
+        cont=cont-1.5;
+        %s = stimuli(k-1);
+        R1=choices(k-1)+1;
+        if k==2
+            % make first choice same as participants
+            choice = choices(k-1)+1;
+        else
+            % make a choice
+            choice = select(b);
+            % store choice
+            choices(k-1) = choice-1;
+        end
+        % reward is deterministic if choice corresponds to target choice
+        r = Allpatchrew(k-1,choice);
+        
+        % store reward
+        rewards(k-1) = r;
+        s=r*200;
+        reward_history = [reward_history; s];
+        choice_history = [choice_history; choice-1];
+        currew_history = [currew_history; currew];
+        if Allpatchrew(k-1,R1)==0
+            pwmc=min(1,K/ns)*(1-WM(1,R1))+(1-min(1,K/ns))*1/nA;
+        else
+            pwmc=min(1,K/ns)*(WM(1,R1))+(1-min(1,K/ns))*1/nA;
+        end
+        if Allpatchrew(k-1,R1)==0
+            prl=(1-Q(1,R1));
+        else
+            prl=(Q(1,R1));
+        end
+        w=(pwmc*w)/((pwmc*w)+(prl*(1-w)));
+        wint=w;
+        w_values = [w_values; w];
+        set_sizes = [set_sizes; k];
+        % model updates
+        % WM decay
+        for s=1:ns
+            WM(1,s) = WM(1,s) + forget*(1/ns - WM(1,s));
+        end
+        % compute RL/H RPE
+        if r==0
+            rpe = or(r+1)-(wint*WM(1,choice) + (1-wint)*Q(1,choice));
+        else 
+            rpe = or(2)-(wint*WM(1,choice) + (1-wint)*Q(1,choice));
+        end
+        % update RL/Ha
+        if r==0
+            Q(1,choice) = Q(1,choice) + alphaRL(r+1)*rpe;
+        else
+            Q(1,choice) = Q(1,choice) + alphaRL(2)*rpe;
+        end
+        %update WM
+        if r==0
+            WM(1,choice) = WM(1,choice) + alphaWM(r+1)*(r-WM(1,choice));
+        else
+            WM(1,choice) = WM(1,choice) + alphaWM(2)*(r-WM(1,choice));
+        end
+        % set up sticky choice
+        side=zeros(1,ns);
+        side(choice)=1;
+        
+        % compute policy compression
+        if chunk>0
+            for s=1:ns
+                W = Q(1,choice)+stick*side;
+                bRLs(1,:) = exp(beta*W);
+                bRLs(1,:) = epsilon/ns + (1-epsilon)*bRLs(1,:)/sum(bRLs(1,:));
+                W = WM(1,choice)+stick*side;
+                bWMs(1,:) = exp(beta*W);
+                bWMs(1,:) = epsilon/ns + (1-epsilon)*bWMs(1,:)/sum(bWMs(1,:));
+            end
+            bs = w*mean(bWMs) + (1-w)*mean(bRLs);
+        else
+        bs=0;
+        end
+        
+        % set up RL policy with sticky and compression
+        W = Q(1,:)+stick*side+chunk*bs;
+        bRL = exp(beta*W);
+        % include random lapses
+        bRL = epsilon/ns + (1-epsilon)*bRL/sum(bRL);
+        % set up WM policy with sticky and compression
+        W = WM(1,:)+stick*side+chunk*bs;
+        bWM = exp(beta*W);
+        % include random lapses
+        bWM = epsilon/ns + (1-epsilon)*bWM/sum(bWM);
+        % overall policy is the mixture
+        b = w*bWM + (1-w)*bRL;
+    end
+    % store rewards and choices for this block
+    Allrewards(Tb) = rewards*200;
+    Allchoices(Tb) = choices;
+    sim_data(Tb,4)=rewards*200;
+    sim_data(Tb,1)=choices;
+
+end
+end
+
+function a = select(pr)
+    % Implement random choice selection based on a probability distribution
+    a = find([0 cumsum(pr)] < rand, 1, 'last');
+end
+function [cu,cont] = update(currew,repl,patches,prev,curr,control)
+    cu = currew;
+    cont = control;
+    i=1;
+    if repl(curr) ~= 0
+        for r = repl
+            if r==0
+                i=i;
+            elseif r~=0 && i~=curr
+                if (cu(i)+r)<=200
+                    cu(i)=cu(i)+r;
+                end
+                
+            elseif r~=0 && i==curr
+                cu(i) = 0.9*cu(i);
+                cu(i) = floor(cu(i));
+                
+            end
+            i=i+1;
+        end
+    end
+    if patches == 8
+        if (abs(curr-prev) == 1 || abs(curr-prev) == 7)
+            cont = cont - 1;
+        elseif (abs(curr-prev) == 2 || abs(curr-prev) == 6)
+            cont = cont - 1.847;   
+        elseif (abs(curr-prev) == 3 || abs(curr-prev) == 5)
+            cont = cont - 2.415;
+        elseif (abs(curr-prev) == 4)
+            cont = cont - 2.612;
+        
+        end
+    else 
+        if (abs(curr-prev) == 1 || abs(curr-prev) == 9)
+            cont = cont - 1;
+        elseif (abs(curr-prev) == 2 || abs(curr-prev) == 8)
+            cont = cont - 1.902;   
+        elseif (abs(curr-prev) == 3 || abs(curr-prev) == 7)
+            cont = cont - 2.618;
+        elseif (abs(curr-prev) == 4 || abs(curr-prev) == 6)
+            cont = cont - 3.078;
+        elseif (abs(curr-prev) == 5)
+            cont = cont - 3.236;
+        end
+    end
+end
+
+runGenRec = true; % Set to true to re-run the generate and recover (SLOW)
+if runGenRec
+    clear all;
+    
+    % Parameters
+    gen_m = 1;
+    n_sims = 3; % Number of simulations to average over
+    participants = 1:6;
+    blocks = 1:5;
+    colors = lines(length(participants)); % Colors for participants
+    
+    % Initialize storage
+    all_w_by_block = cell(length(blocks), 1); % WM contributions per block
+    reward_diff_matrix = zeros(length(participants), length(blocks)); % Reward differences
+    alpha_matrix = zeros(length(participants), length(blocks)); % Alpha values
+    actual_rewards_all = cell(length(participants), length(blocks)); % Store actual rewards
+    simulated_rewards_all = cell(length(participants), length(blocks)); % Store simulated rewards
+    
+    for b = 2:2%length(blocks)
+        all_w_by_block{b} = cell(length(participants), 1);
+    end
+    
+    % Process each participant and block
+    for p_idx = 1:length(participants)
+        p = participants(p_idx);
+        
+        for b_idx = 2:2%length(blocks)
+            b = blocks(b_idx);
+            
+            % Load dataset
+            dataset_file = sprintf('lab%d_%d.xlsx', p, b);
+            try
+                X = readmatrix(dataset_file);
+            catch
+                error('Dataset not found: %s', dataset_file);
+            end
+            
+            % Load fit resultsFitRLWM_datasetLab1_2_MsAll_ParamsAll_fits.mat
+            fit_file = sprintf('FitRLWM_datasetLab%d_%d.mat', p, b);
+            try
+                load(fit_file, 'All_Params', 'Ms');
+            catch
+                error('Fit file not found: %s', fit_file);
+            end
+            
+            % Get generative parameters
+            gen_params = All_Params{gen_m};
+            
+            % Initialize temporary storage for simulations
+            w_sims = cell(n_sims, 1);
+            reward_diffs = zeros(n_sims, 1);
+            alpha_sims = zeros(n_sims, 1);
+            actual_rewards_trials = X(:,4); % Actual rewards for each trial
+            simulated_rewards_trials = zeros(size(X,1), n_sims); % Simulated rewards for each trial
+            
+            % Run simulations
+            for sim = 1:n_sims
+                isrewarding = [1,0,0,1,1,0,1,0];
+                repl = [2,0,0,4,8,0,16,0];
+                [sim_data, w, set_sizes, alpha, reward_history, choice_history, currew_history] = RLWM(gen_params(1,:), X, Ms{gen_m},isrewarding,repl);
+                
+                % Calculate reward difference for this simulation
+                data_table = table(reward_history, choice_history, currew_history, 'VariableNames', {'Reward', 'Choice', 'Currew'});
+
+                % Save the table to a CSV file
+                csv_filename = sprintf('Participant_%d_Block_%d_results.csv', p, b);
+                writetable(data_table, csv_filename);
+
+                actual_rewards = sum(X(:,4)); % Assuming rewards in column 4
+                simulated_rewards = sum(sim_data(:,4));
+                reward_diffs(sim) = simulated_rewards - actual_rewards;
+                
+                % Store WM contributions, alpha, and simulated rewards for this simulation
+                w_sims{sim} = w;
+                alpha_sims(sim) = alpha;
+                simulated_rewards_trials(:, sim) = sim_data(:,4); % Store simulated rewards per trial
+            end
+            
+            % Average WM contributions across simulations
+            %avg_w = mean(cat(3, w_sims{:}), 3); % Average along the 3rd dimension
+            %all_w_by_block{b_idx}{p_idx} = avg_w;
+            
+            % Average reward differences and alpha across simulations
+            reward_diff_matrix(p_idx, b_idx) = mean(reward_diffs);
+            alpha_matrix(p_idx, b_idx) = mean(alpha_sims);
+            
+            % Store actual and simulated rewards for this participant and block
+            actual_rewards_all{p_idx, b_idx} = actual_rewards_trials;
+            simulated_rewards_all{p_idx, b_idx} = mean(simulated_rewards_trials, 2); % Average across simulations
+            experimental_choices = X(:, 1); % Assuming choices are in the first column
+
+            % Plot simulated and experimental choices
+            
+            figure;
+            hold on;
+            plot(choice_history, 'o-', 'LineWidth', 1.5, 'MarkerSize', 8, 'DisplayName', 'Simulated Choices');
+            plot(experimental_choices, 'x-', 'LineWidth', 1.5, 'MarkerSize', 8, 'DisplayName', 'Experimental Choices');
+            title(sprintf('Choices vs Trials - Participant %d, Block %d', p, b));
+            xlabel('Trial Number');
+            ylabel('Choice');
+            ylim([0, max([choice_history; experimental_choices]) + 1]); % Adjust y-axis limits
+            legend('show');
+            grid on;
+            hold off;
+        end
+    end
+    
+    % Plot actual vs simulated rewards per trial for each participant and block
+    % for p_idx = 1:length(participants)
+    %     for b_idx = 2:2%length(blocks)
+    %         p=p_idx;
+    %         b=b_idx;
+    %         figure;
+    %         hold on;
+    %         title(sprintf('Actual vs Simulated Rewards - Participant %d, Block %d', participants(p_idx), blocks(b_idx)));
+    %         xlabel('Trial Number');
+    %         ylabel('Reward');
+    % 
+    %         % Plot actual rewards
+    %         plot(actual_rewards_all{p_idx, b_idx}, 'b', 'LineWidth', 1.5, 'DisplayName', 'Actual Rewards');
+    % 
+    %         % Plot simulated rewards
+    %         plot(simulated_rewards_all{p_idx, b_idx}, 'r', 'LineWidth', 1.5, 'DisplayName', 'Simulated Rewards');
+    % 
+    %         legend('show');
+    %         grid on;
+    %         hold off;
+    % 
+    %     end
+    % end
+    
+    % Plot reward differences
+    figure;
+    hold on;
+    title('Actual - Simulated Reward Difference by Block');
+    xlabel('Block Number');
+    ylabel('Reward Difference');
+    
+    for p_idx = 1:length(participants)
+        plot(blocks, reward_diff_matrix(p_idx,:), 'Color', colors(p_idx,:), ...
+            'Marker', 'o', 'LineStyle', '-', 'LineWidth', 1.5, ...
+            'DisplayName', sprintf('Participant %d', participants(p_idx)));
+    end
+    legend('show');
+    grid on;
+    hold off;
+    
+    % Plot alpha values
+    figure;
+    hold on;
+    title('Alpha Values by Block');
+    xlabel('Block Number');
+    ylabel('Alpha');
+    
+    for p_idx = 1:length(participants)
+        plot(blocks, alpha_matrix(p_idx,:), 'Color', colors(p_idx,:), ...
+            'Marker', 'o', 'LineStyle', '-', 'LineWidth', 1.5, ...
+            'DisplayName', sprintf('Participant %d', participants(p_idx)));
+    end
+    legend('show');
+    grid on;
+    hold off;
+    
+    % Plot histograms of reward differences for each block
+    bin_edges = -6000:1000:6000; % Define bin edges for the histogram
+    for b_idx = 2:2%length(blocks)
+        figure;
+        hold on;
+        title(sprintf('Reward Difference Distribution - Block %d', blocks(b_idx)));
+        xlabel('Reward Difference');
+        ylabel('Number of Participant-Block Pairs');
+        
+        % Extract reward differences for this block
+        reward_diffs_block = reward_diff_matrix(:, b_idx);
+        
+        % Plot histogram
+        histogram(reward_diffs_block, bin_edges, 'FaceColor', [0.5 0.5 0.5], 'EdgeColor', 'k');
+        
+        % Add vertical line at zero for reference
+        xline(0, 'rREPLACE_WITH_DASH_DASH', 'LineWidth', 1.5);
+        
+        grid on;
+        hold off;
+    end
+end
+##### SOURCE END #####
+-->
+</body>
+</html>
